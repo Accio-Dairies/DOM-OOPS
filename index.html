@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DOM & OOP in JavaScript — Question Sheet</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --bg-elev: #161922;
+    --bg-soft: #1c2030;
+    --border: #262a3a;
+    --text: #e6e7ee;
+    --text-dim: #9aa0b4;
+    --accent: #ff6b6b;        /* coral */
+    --accent-2: #f06595;      /* pink */
+    --good: #4ade80;
+    --warn: #facc15;
+    --hover: #1f2333;
+    --shadow: 0 4px 20px rgba(0,0,0,.25);
+  }
+  [data-theme="light"] {
+    --bg: #f7f8fb;
+    --bg-elev: #ffffff;
+    --bg-soft: #f0f2f8;
+    --border: #e4e7ef;
+    --text: #1a1d29;
+    --text-dim: #5c6479;
+    --accent: #e03e3e;
+    --accent-2: #c2185b;
+    --good: #16a34a;
+    --warn: #d97706;
+    --hover: #eef0f7;
+    --shadow: 0 4px 20px rgba(0,0,0,.06);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  header.top {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex; align-items: center; gap: 18px;
+    backdrop-filter: blur(10px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+  .brand .logo {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center;
+    color: #fff; font-weight: 900; font-size: 13px;
+  }
+  .progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; max-width: 500px; }
+  .progress-bar { flex: 1; height: 8px; background: var(--bg-soft); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .4s ease; }
+  .progress-text { font-size: 13px; color: var(--text-dim); white-space: nowrap; min-width: 70px; text-align: right; }
+  .top-actions { display: flex; gap: 8px; align-items: center; }
+  .icon-btn {
+    background: var(--bg-soft); color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 12px; border-radius: 8px;
+    cursor: pointer; font-size: 13px; transition: all .15s;
+  }
+  .icon-btn:hover { background: var(--hover); }
+
+  .layout { display: grid; grid-template-columns: 280px 1fr; gap: 0; max-width: 1280px; margin: 0 auto; }
+  aside.sidebar {
+    position: sticky; top: 65px;
+    height: calc(100vh - 65px); overflow-y: auto;
+    padding: 24px 16px; border-right: 1px solid var(--border);
+  }
+  aside .side-title {
+    font-size: 11px; font-weight: 700; letter-spacing: .12em;
+    color: var(--text-dim); text-transform: uppercase;
+    margin: 16px 0 10px 8px;
+  }
+  aside .side-title:first-child { margin-top: 0; }
+  aside ul { list-style: none; padding: 0; margin: 0; }
+  aside li a {
+    display: flex; justify-content: space-between; align-items: center;
+    text-decoration: none; color: var(--text-dim);
+    padding: 8px 12px; border-radius: 8px;
+    font-size: 14px; margin-bottom: 2px; transition: all .15s;
+  }
+  aside li a:hover { background: var(--hover); color: var(--text); }
+  aside li a.active { background: var(--bg-soft); color: var(--text); font-weight: 600; }
+  aside li a .count {
+    font-size: 11px; background: var(--bg-soft); color: var(--text-dim);
+    padding: 2px 7px; border-radius: 99px; border: 1px solid var(--border);
+  }
+  aside li a.active .count { background: var(--accent); color: #fff; border-color: transparent; }
+
+  main { padding: 32px 36px 80px; max-width: 900px; }
+
+  .section-header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 18px 22px;
+    background: linear-gradient(135deg, rgba(255,107,107,.12), rgba(240,101,149,.12));
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin: 44px 0 28px;
+  }
+  .section-header:first-child { margin-top: 0; }
+  .section-header .badge {
+    font-size: 24px; padding: 8px 14px;
+    background: var(--bg-elev);
+    border-radius: 10px; border: 1px solid var(--border);
+  }
+  .section-header h2 { margin: 0; font-size: 22px; }
+  .section-header p { margin: 2px 0 0; color: var(--text-dim); font-size: 13px; }
+
+  .topic { margin-bottom: 36px; scroll-margin-top: 90px; }
+  .topic-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+  .topic-num {
+    font-size: 12px; font-weight: 700; color: var(--accent);
+    background: var(--bg-soft);
+    padding: 4px 10px; border-radius: 6px; letter-spacing: .05em;
+  }
+  .topic h3 { font-size: 22px; margin: 0; font-weight: 700; }
+  .topic .topic-sub { color: var(--text-dim); font-size: 14px; margin: 6px 0 16px; }
+
+  .qsection {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px 0;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .qsection-title {
+    display: flex; align-items: center; gap: 10px;
+    padding: 13px 18px; border-bottom: 1px solid var(--border);
+    font-size: 13px; font-weight: 700;
+    color: var(--text-dim); text-transform: uppercase; letter-spacing: .08em;
+  }
+  .qsection-title.theory::before { content: "📚"; font-size: 16px; }
+  .qsection-title.practical::before { content: "🛠"; font-size: 16px; }
+
+  ul.qlist { list-style: none; padding: 0; margin: 0; }
+  ul.qlist li.q {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    transition: background .15s;
+  }
+  ul.qlist li.q:last-child { border-bottom: none; }
+  ul.qlist li.q:hover { background: var(--bg-soft); }
+  ul.qlist li.q.done .qtext { text-decoration: line-through; color: var(--text-dim); opacity: .65; }
+
+  .checkbox {
+    width: 18px; height: 18px; margin-top: 4px;
+    accent-color: var(--good); cursor: pointer; flex-shrink: 0;
+  }
+  .qtext { flex: 1; font-size: 15px; }
+  .qtext code {
+    background: var(--bg-soft); padding: 1px 6px;
+    border-radius: 4px; font-size: 13px;
+    border: 1px solid var(--border);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .qactions { display: flex; gap: 6px; opacity: 0; transition: opacity .15s; }
+  ul.qlist li.q:hover .qactions { opacity: 1; }
+  .qactions button {
+    background: transparent; color: var(--text-dim);
+    border: 1px solid var(--border);
+    padding: 4px 9px; border-radius: 6px;
+    cursor: pointer; font-size: 11px; transition: all .15s;
+  }
+  .qactions button:hover { background: var(--accent); color: #fff; border-color: transparent; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--bg-elev);
+    border: 1px solid var(--good); color: var(--good);
+    padding: 10px 18px; border-radius: 10px;
+    font-size: 13px; font-weight: 600;
+    box-shadow: var(--shadow);
+    opacity: 0; pointer-events: none;
+    transition: all .25s; z-index: 100;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  .intro {
+    background: linear-gradient(135deg, rgba(255,107,107,.10), rgba(240,101,149,.10));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px; margin-bottom: 28px;
+  }
+  .intro h1 { margin: 0 0 8px; font-size: 28px; }
+  .intro p { margin: 0; color: var(--text-dim); font-size: 14px; }
+  .intro .how {
+    margin-top: 14px; font-size: 13px; color: var(--text-dim);
+    background: var(--bg-soft); padding: 12px 14px; border-radius: 8px;
+    border-left: 3px solid var(--accent);
+  }
+  .intro .how b { color: var(--text); }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    aside.sidebar { display: none; }
+    main { padding: 20px; }
+    header.top { padding: 12px 16px; gap: 10px; flex-wrap: wrap; }
+    .progress-wrap { order: 3; flex-basis: 100%; max-width: none; }
+  }
+</style>
+</head>
+<body data-theme="dark">
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">DO</div>
+    <span>DOM &amp; OOP Sheet</span>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">0 / 0</div>
+  </div>
+  <div class="top-actions">
+    <button class="icon-btn" id="resetBtn" title="Reset progress">Reset</button>
+    <button class="icon-btn" id="themeBtn" title="Toggle theme">🌙</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main id="content">
+    <div class="intro">
+      <h1>DOM &amp; OOP — One Combined Sheet 🌐</h1>
+      <p>Two fundamentals every JS dev must own: how the browser exposes the page (DOM) and how to model the world with classes/objects (OOP). Solve, tick, get AI to grade you.</p>
+      <div class="how">
+        <b>How to use:</b> Click <i>Copy as AI prompt</i> on any question, paste in Claude/ChatGPT with your answer, get instant feedback. Progress is saved automatically.
+      </div>
+    </div>
+    <div id="sections"></div>
+  </main>
+</div>
+
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+/* ============== DATA ============== */
+const SECTIONS = [
+  {
+    id: "dom",
+    title: "Part A — DOM",
+    subtitle: "How the browser exposes your HTML to JS, and how to manipulate it.",
+    icon: "🌳",
+    topics: [
+      {
+        id: "dom-intro",
+        title: "1. Intro to the DOM",
+        sub: "What is the DOM, how the browser builds it, and the cost of touching it.",
+        theory: [
+          "What is the DOM? Is it the same as the HTML source?",
+          "Walk through how the browser turns an HTML file into a DOM tree.",
+          "Difference between <code>window</code>, <code>document</code>, and the DOM.",
+          "Difference between a Node and an Element. Are text and comments nodes?",
+          "What is the CSSOM and the Render Tree? How are they different from the DOM?",
+          "Difference between <b>reflow</b> and <b>repaint</b>. Which is more expensive, and what triggers each?"
+        ],
+        practical: [
+          "Open any website in DevTools → Elements. Find a button, expand its parents, identify its enclosing <code>&lt;form&gt;</code>.",
+          "From the console, count the number of <code>&lt;div&gt;</code> elements on the page using <code>document.querySelectorAll</code>.",
+          "Demonstrate a reflow: change an element's <code>width</code> via JS in a loop and observe the slowdown."
+        ]
+      },
+      {
+        id: "dom-select",
+        title: "2. Selecting Elements",
+        sub: "All the ways to grab nodes — and which return live vs static collections.",
+        theory: [
+          "Difference between <code>getElementById</code>, <code>getElementsByClassName</code>, <code>getElementsByTagName</code>, <code>querySelector</code>, <code>querySelectorAll</code>.",
+          "Which return a <b>live HTMLCollection</b> vs a <b>static NodeList</b>? Why does it matter?",
+          "What CSS selectors can <code>querySelector</code> accept? Can it use pseudo-classes like <code>:nth-child</code>?",
+          "What does <code>element.matches(selector)</code> do? Where is it useful (hint: event delegation)?"
+        ],
+        practical: [
+          "Select all <code>&lt;p&gt;</code> tags with class <code>highlight</code> using <code>querySelectorAll</code>, loop through them, log each.",
+          "Get the first input in a form by its <code>name</code> attribute using a CSS selector.",
+          "Select all elements that have a <code>data-id</code> attribute and log their dataset.",
+          "Show the live vs static difference: get a class list via both methods, then add a new element. Check which collection updates."
+        ]
+      },
+      {
+        id: "dom-manipulate",
+        title: "3. Manipulating the DOM",
+        sub: "Create, insert, replace, remove. Safely.",
+        theory: [
+          "Difference between <code>innerHTML</code>, <code>innerText</code>, and <code>textContent</code> — with one case each where they behave differently.",
+          "Why is using <code>innerHTML</code> with user input dangerous? Explain XSS in one paragraph.",
+          "Difference between <code>createElement</code> + <code>appendChild</code> vs <code>insertAdjacentHTML</code>.",
+          "How do you remove a node from the DOM? (Old way and modern <code>.remove()</code>.)",
+          "Difference between <code>cloneNode(true)</code> and <code>cloneNode(false)</code>."
+        ],
+        practical: [
+          "Build a button that adds a new <code>&lt;li&gt;</code> to a <code>&lt;ul&gt;</code> with text from an input.",
+          "Build a button that removes the last child of a list. Disable it when the list is empty.",
+          "Create a 'card' element with className, a dataset value, and text — then append it to <code>body</code>.",
+          "Replace text content of an element safely (without using <code>innerHTML</code>).",
+          "Clone an existing template node and inject it 5 times into the DOM."
+        ]
+      },
+      {
+        id: "dom-traversal",
+        title: "4. DOM Traversal",
+        sub: "Walk up, down, sideways through the tree.",
+        theory: [
+          "Difference between <code>parentNode</code> and <code>parentElement</code>.",
+          "Difference between <code>children</code> and <code>childNodes</code>.",
+          "Difference between <code>nextSibling</code> and <code>nextElementSibling</code> — why does one return text/whitespace nodes?",
+          "What does <code>element.closest(selector)</code> do? Why is it gold for event delegation?"
+        ],
+        practical: [
+          "Given a clicked button inside a deeply nested layout, walk up to the enclosing <code>&lt;form&gt;</code> using <code>closest</code>.",
+          "Given a <code>&lt;li&gt;</code>, log all of its sibling <code>&lt;li&gt;</code> elements (excluding itself).",
+          "Count the direct element children of a container (ignoring whitespace text nodes)."
+        ]
+      },
+      {
+        id: "dom-attr",
+        title: "5. Attributes vs Properties",
+        sub: "Two parallel worlds: the HTML attribute and the JS property.",
+        theory: [
+          "Difference between a DOM <b>attribute</b> and a <b>property</b>. Give an example where they differ (e.g. <code>input.value</code>).",
+          "When does an attribute reflect the property and vice versa?",
+          "Difference between <code>getAttribute('class')</code> and <code>element.className</code> vs <code>element.classList</code>.",
+          "What is the <code>dataset</code> API and how does it map to <code>data-*</code> attributes?"
+        ],
+        practical: [
+          "Set and read three <code>data-*</code> attributes on a div using both <code>getAttribute</code> and <code>dataset</code>.",
+          "Demonstrate that typing in an input updates <code>input.value</code> (property) but NOT <code>input.getAttribute('value')</code> (attribute).",
+          "Toggle a class on/off using <code>classList.toggle</code>."
+        ]
+      },
+      {
+        id: "dom-events",
+        title: "6. Events — Bubbling, Capturing, Delegation",
+        sub: "The piece that powers every interactive page.",
+        theory: [
+          "What is the Event object? Name 5 useful properties / methods (<code>target</code>, <code>currentTarget</code>, <code>type</code>, <code>preventDefault</code>, <code>stopPropagation</code>).",
+          "Difference between <b>event bubbling</b> and <b>event capturing</b>. What's the third argument to <code>addEventListener</code>?",
+          "Difference between <code>event.target</code> and <code>event.currentTarget</code>.",
+          "Difference between <code>preventDefault()</code> and <code>stopPropagation()</code>.",
+          "What is event delegation and why is it efficient for long lists?",
+          "Difference between <code>onclick = fn</code> and <code>addEventListener('click', fn)</code>. Which one supports multiple handlers?",
+          "Why is <code>removeEventListener</code> tricky when you pass an anonymous function?"
+        ],
+        practical: [
+          "Add a click listener to a button inside a form that prevents the form from submitting.",
+          "Implement event delegation: one listener on a <code>&lt;ul&gt;</code> that handles clicks on any <code>&lt;li&gt;</code>, even ones added later.",
+          "Create and dispatch a custom event named <code>cart:updated</code> using <code>CustomEvent</code>.",
+          "Demonstrate bubbling vs capturing with nested parent/child divs — log order with both <code>{capture: false}</code> and <code>{capture: true}</code>.",
+          "Build a 'once' listener that fires only the first time, then removes itself."
+        ]
+      },
+      {
+        id: "dom-forms",
+        title: "7. Forms & Inputs",
+        sub: "Reading values, validating, and submitting without reload.",
+        theory: [
+          "How do you get the current value of an input vs its initial attribute value?",
+          "What is <code>FormData</code> and what shapes can it produce (e.g. for fetch)?",
+          "How do you prevent default form submission and handle it via JS?",
+          "What is native form validation? Mention three attributes (<code>required</code>, <code>pattern</code>, <code>type</code>)."
+        ],
+        practical: [
+          "Build a form with name + email. On submit, prevent default, log a <code>FormData</code> object's contents as a plain object.",
+          "Implement live validation: red border on the email input when its value isn't a valid email.",
+          "Reset a form programmatically when a 'Clear' button is clicked."
+        ]
+      },
+      {
+        id: "bom",
+        title: "8. BOM — window, location, history, storage",
+        sub: "The browser stuff that lives just outside the DOM.",
+        theory: [
+          "What is the BOM, and how is it different from the DOM?",
+          "Decompose a URL using <code>window.location</code>: what's <code>href</code>, <code>pathname</code>, <code>search</code>, <code>hash</code>, <code>origin</code>?",
+          "What is the History API? Difference between <code>pushState</code> and <code>replaceState</code>.",
+          "Differences between <code>localStorage</code>, <code>sessionStorage</code>, and cookies (size limit, lifetime, sent with requests?)."
+        ],
+        practical: [
+          "Persist a theme preference (dark/light) in <code>localStorage</code> and apply it on page load.",
+          "Use <code>history.pushState</code> to update the URL to <code>/dashboard</code> without reloading.",
+          "Parse <code>?q=react&amp;page=2</code> from <code>window.location.search</code> into an object using <code>URLSearchParams</code>."
+        ]
+      }
+    ]
+  },
+  {
+    id: "oop",
+    title: "Part B — OOP in JavaScript",
+    subtitle: "Classes, objects, prototypes, and the four pillars — as JS actually does them.",
+    icon: "🧱",
+    topics: [
+      {
+        id: "oop-basics",
+        title: "1. OOP Basics — Classes, Objects, this",
+        sub: "Where the four pillars live, and why `this` keeps surprising people.",
+        theory: [
+          "Name the 4 pillars of OOP and define each in one sentence.",
+          "Difference between a class and an object. What does <code>new Car()</code> actually do under the hood?",
+          "What does <code>this</code> refer to inside a regular method? What does it refer to inside an arrow method?",
+          "Why does <code>this</code> 'get lost' when you do <code>const fn = obj.method; fn();</code>?",
+          "Difference between a regular function call, a method call, a constructor call (<code>new</code>), and an arrow function — for <code>this</code> binding."
+        ],
+        practical: [
+          "Create a <code>Person</code> class with <code>name</code>, <code>age</code>, and a <code>greet()</code> method.",
+          "Create a <code>Car</code> class with <code>model</code>, <code>year</code>, and methods <code>start()</code> / <code>stop()</code> that flip an <code>isRunning</code> flag.",
+          "Demonstrate the 'lost this' bug: assign a method to a variable, call it, watch <code>this</code> become <code>undefined</code>. Then fix it three ways: <code>bind</code>, arrow function, wrapper."
+        ]
+      },
+      {
+        id: "oop-proto",
+        title: "2. Constructors & Prototypes",
+        sub: "What classes actually compile to — and how inheritance worked before ES6.",
+        theory: [
+          "What is a constructor function (the pre-ES6 way to make 'classes')?",
+          "Difference between <code>__proto__</code> (on an instance) and <code>prototype</code> (on a constructor/class).",
+          "What is the prototype chain? Where does it terminate?",
+          "Why is putting methods on the prototype better than defining them inside the constructor?",
+          "What does <code>Object.create(proto)</code> do? When would you use it?"
+        ],
+        practical: [
+          "Write a <code>Person</code> using a constructor function (no <code>class</code> keyword). Put <code>greet</code> on <code>Person.prototype</code>.",
+          "Verify that <code>person.__proto__ === Person.prototype</code> and that <code>Object.getPrototypeOf(Person.prototype) === Object.prototype</code>.",
+          "In the console, walk the prototype chain of an empty object <code>{}</code> until you hit <code>null</code>."
+        ]
+      },
+      {
+        id: "oop-inherit",
+        title: "3. Inheritance",
+        sub: "extends, super, and overriding — plus the pre-ES6 way.",
+        theory: [
+          "How do you extend a class with <code>extends</code>? What does <code>super(...)</code> do inside a subclass constructor?",
+          "How was inheritance done before ES6 (hint: <code>Child.prototype = Object.create(Parent.prototype)</code>)?",
+          "How do you override a parent method? How do you still call the parent's version (<code>super.method()</code>)?",
+          "What is the <code>instanceof</code> operator actually checking on the prototype chain?"
+        ],
+        practical: [
+          "Create an <code>Animal</code> class with a <code>speak()</code> method. Extend it into <code>Dog</code> that overrides <code>speak()</code> to log 'Woof' but still calls <code>super.speak()</code>.",
+          "Implement the same Animal → Dog inheritance WITHOUT using <code>class</code> — only constructor functions and <code>Object.create</code>.",
+          "Show that <code>new Dog() instanceof Animal</code> is <code>true</code>."
+        ]
+      },
+      {
+        id: "oop-encap",
+        title: "4. Encapsulation — Private fields, getters/setters",
+        sub: "Hiding state, exposing controlled access.",
+        theory: [
+          "What is encapsulation? Why is hiding internal state useful?",
+          "How do you create truly private fields in modern JS (the <code>#field</code> syntax)? What's the older closure-based trick?",
+          "What are getters and setters and when do you reach for them? What problem do they solve over plain methods?",
+          "Why are getters useful for computed/derived values?"
+        ],
+        practical: [
+          "Build a <code>BankAccount</code> class with a private <code>#balance</code>, methods <code>deposit(x)</code> / <code>withdraw(x)</code>, and a getter <code>balance</code> that returns a formatted string like '$1,250.00'.",
+          "Reject negative deposits in the setter / method.",
+          "Build the same <code>BankAccount</code> without using <code>#</code> — use a closure inside a factory function to keep balance private."
+        ]
+      },
+      {
+        id: "oop-static-poly",
+        title: "5. Static Members & Polymorphism",
+        sub: "Class-level behavior + the same call, different result.",
+        theory: [
+          "What is a <code>static</code> method/property? How is it different from instance methods? How do you call each?",
+          "What is polymorphism? Give a concrete JS example.",
+          "Does JS support method <b>overloading</b> (same method, different signatures)? How do people simulate it?",
+          "Why is polymorphism powerful with arrays of mixed subclasses?"
+        ],
+        practical: [
+          "Create a <code>MathUtils</code> class with static methods <code>add</code>, <code>multiply</code>, <code>clamp</code>. Call them via <code>MathUtils.add(2,3)</code>.",
+          "Build a <code>Shape</code> base class with <code>area()</code>. Subclass it with <code>Circle</code> and <code>Square</code> that each override <code>area()</code>. Put them in an array and loop, calling <code>shape.area()</code> on each.",
+          "Track instance count with a static counter: <code>User.count</code> increments every time <code>new User()</code> runs."
+        ]
+      },
+      {
+        id: "oop-this-bind",
+        title: "6. this, call, apply, bind",
+        sub: "Manually controlling what `this` is. The interview classic.",
+        theory: [
+          "List all the rules of <code>this</code>: global, regular function, method, arrow, constructor, event handler, strict mode.",
+          "Difference between <code>call</code>, <code>apply</code>, and <code>bind</code> — both what they do and what they return.",
+          "Why do arrow functions ignore <code>.call()</code> / <code>.apply()</code> for <code>this</code>?",
+          "Why do React class components need <code>this.handleClick = this.handleClick.bind(this)</code> in the constructor (or class fields)?"
+        ],
+        practical: [
+          "Use <code>call</code> to borrow a method from one object to another (e.g. <code>person.greet.call(otherPerson)</code>).",
+          "Use <code>apply</code> to find the max of an array via <code>Math.max.apply(null, arr)</code>.",
+          "Use <code>bind</code> to create a permanently-bound version of an object method, then call it standalone.",
+          "Show that an arrow function inside a method takes <code>this</code> from the enclosing scope — not from <code>.call()</code>."
+        ]
+      },
+      {
+        id: "oop-abstract",
+        title: "7. Abstraction",
+        sub: "Hiding 'how', exposing 'what'.",
+        theory: [
+          "What is abstraction, and how does it differ from encapsulation?",
+          "Does JS have abstract classes natively? How would you simulate one?",
+          "What is duck typing in JS, and how does it relate to abstraction?"
+        ],
+        practical: [
+          "Simulate an abstract <code>Vehicle</code> class: throw an error if someone does <code>new Vehicle()</code> directly. Force subclasses to define a <code>move()</code> method (throw 'not implemented' in the base).",
+          "Build two subclasses <code>Car</code> and <code>Boat</code> that implement <code>move()</code>, and a function <code>travel(vehicle)</code> that doesn't care which subclass it gets."
+        ]
+      }
+    ]
+  }
+];
+
+/* ============== RENDER ============== */
+const STORAGE_KEY = "dom_oop_progress_v1";
+const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+const sidebar = document.getElementById("sidebar");
+const sectionsEl = document.getElementById("sections");
+let totalQs = 0;
+const ALL_TOPIC_IDS = [];
+
+SECTIONS.forEach(sec => {
+  const sideTitle = document.createElement("div");
+  sideTitle.className = "side-title";
+  sideTitle.textContent = sec.title;
+  sidebar.appendChild(sideTitle);
+
+  const ul = document.createElement("ul");
+  sidebar.appendChild(ul);
+
+  // Section header in main
+  const secHeader = document.createElement("div");
+  secHeader.className = "section-header";
+  secHeader.innerHTML = `
+    <div class="badge">${sec.icon}</div>
+    <div>
+      <h2>${sec.title}</h2>
+      <p>${sec.subtitle}</p>
+    </div>
+  `;
+  sectionsEl.appendChild(secHeader);
+
+  sec.topics.forEach((t) => {
+    const total = (t.theory?.length || 0) + (t.practical?.length || 0);
+    totalQs += total;
+    ALL_TOPIC_IDS.push(t.id);
+
+    const li = document.createElement("li");
+    li.innerHTML = `<a href="#${t.id}" data-topic="${t.id}">
+      <span>${t.title}</span><span class="count" data-side-count="${t.id}">0/${total}</span>
+    </a>`;
+    ul.appendChild(li);
+
+    let inner = `
+      <div class="topic-header">
+        <h3>${t.title}</h3>
+      </div>
+      <p class="topic-sub">${t.sub}</p>
+    `;
+    if (t.theory?.length) {
+      inner += `<div class="qsection">
+        <div class="qsection-title theory">Theoretical</div>
+        <ul class="qlist">${t.theory.map((q, i) => questionItem(t.id, "t", i, q)).join("")}</ul>
+      </div>`;
+    }
+    if (t.practical?.length) {
+      inner += `<div class="qsection">
+        <div class="qsection-title practical">Practical</div>
+        <ul class="qlist">${t.practical.map((q, i) => questionItem(t.id, "p", i, q)).join("")}</ul>
+      </div>`;
+    }
+
+    const block = document.createElement("section");
+    block.className = "topic";
+    block.id = t.id;
+    block.innerHTML = inner;
+    sectionsEl.appendChild(block);
+  });
+});
+
+function questionItem(topicId, kind, i, text) {
+  const id = `${topicId}-${kind}-${i}`;
+  const checked = stored[id] ? "checked" : "";
+  const doneClass = stored[id] ? "done" : "";
+  const plain = stripHtml(text);
+  return `
+    <li class="q ${doneClass}" data-id="${id}">
+      <input type="checkbox" class="checkbox" ${checked} />
+      <span class="qtext">${text}</span>
+      <div class="qactions">
+        <button data-action="copy" data-q="${escapeAttr(plain)}">Copy Q</button>
+        <button data-action="copy-prompt" data-q="${escapeAttr(plain)}">Copy as AI prompt</button>
+      </div>
+    </li>
+  `;
+}
+function stripHtml(s) {
+  const tmp = document.createElement("div");
+  tmp.innerHTML = s;
+  return tmp.textContent || tmp.innerText || "";
+}
+function escapeAttr(s) {
+  return s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/* ============== INTERACTIONS ============== */
+const toast = document.getElementById("toast");
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => toast.classList.remove("show"), 1400);
+}
+
+document.addEventListener("click", (e) => {
+  const cb = e.target.closest(".checkbox");
+  if (cb) {
+    const li = cb.closest("li.q");
+    const id = li.dataset.id;
+    stored[id] = cb.checked;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+    li.classList.toggle("done", cb.checked);
+    updateProgress();
+    return;
+  }
+  const btn = e.target.closest("button[data-action]");
+  if (btn) {
+    const text = decodeAttr(btn.dataset.q);
+    if (btn.dataset.action === "copy") {
+      navigator.clipboard.writeText(text);
+      showToast("Question copied!");
+    } else if (btn.dataset.action === "copy-prompt") {
+      const prompt = `I'm studying DOM and OOP in JavaScript. Please evaluate my answer to the following question. Be honest, point out gaps, and give a short ideal answer at the end.\n\nQuestion: ${text}\n\nMy answer:\n<paste your answer here>`;
+      navigator.clipboard.writeText(prompt);
+      showToast("AI prompt copied!");
+    }
+  }
+});
+function decodeAttr(s) {
+  return s.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+}
+
+const themeBtn = document.getElementById("themeBtn");
+const savedTheme = localStorage.getItem("dom_oop_theme") || "dark";
+document.body.dataset.theme = savedTheme;
+themeBtn.textContent = savedTheme === "dark" ? "☀️" : "🌙";
+themeBtn.addEventListener("click", () => {
+  const next = document.body.dataset.theme === "dark" ? "light" : "dark";
+  document.body.dataset.theme = next;
+  themeBtn.textContent = next === "dark" ? "☀️" : "🌙";
+  localStorage.setItem("dom_oop_theme", next);
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if (!confirm("Reset all progress?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  document.querySelectorAll(".checkbox").forEach(cb => { cb.checked = false; cb.closest("li.q").classList.remove("done"); });
+  Object.keys(stored).forEach(k => delete stored[k]);
+  updateProgress();
+  showToast("Progress reset");
+});
+
+function updateProgress() {
+  const done = Object.values(stored).filter(Boolean).length;
+  document.getElementById("progressFill").style.width = (done / totalQs * 100) + "%";
+  document.getElementById("progressText").textContent = `${done} / ${totalQs}`;
+  SECTIONS.forEach(sec => sec.topics.forEach(t => {
+    const total = (t.theory?.length||0) + (t.practical?.length||0);
+    let count = 0;
+    ["t","p"].forEach(k => {
+      const arr = k==="t"?t.theory:t.practical;
+      if (!arr) return;
+      for (let i=0;i<arr.length;i++) if (stored[`${t.id}-${k}-${i}`]) count++;
+    });
+    const el = document.querySelector(`[data-side-count="${t.id}"]`);
+    if (el) el.textContent = `${count}/${total}`;
+  }));
+}
+updateProgress();
+
+const links = document.querySelectorAll("aside a[data-topic]");
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      links.forEach(l => l.classList.toggle("active", l.dataset.topic === entry.target.id));
+    }
+  });
+}, { rootMargin: "-30% 0px -60% 0px" });
+ALL_TOPIC_IDS.forEach(id => {
+  const el = document.getElementById(id);
+  if (el) observer.observe(el);
+});
+</script>
+</body>
+</html>
